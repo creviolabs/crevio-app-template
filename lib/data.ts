@@ -37,21 +37,14 @@ export async function getActiveProducts(
 	});
 }
 
-// The catalog is account-wide and this reads by slug, so the storefront's own
-// accessor is where a product the merchant has not published stops: the API key
-// here is the account's, and the API answers for drafts by design.
 export async function getProduct(slugOrId: string, expand?: string) {
 	"use cache";
 	cacheLife("minutes");
 	const crevio = createCrevioClient();
-	const product = await crevio.products.get({
+	return crevio.products.get({
 		idOrSlug: slugOrId,
 		...(expand && { expand }),
 	});
-	if (product.status !== "active") {
-		throw new Error(`Product ${slugOrId} is not published`);
-	}
-	return product;
 }
 
 const MAX_PAGE_SIZE = 100;
@@ -84,7 +77,6 @@ export async function getAllActiveProducts() {
 	);
 }
 
-// Same reason as getProduct: the account's key lists drafts and scheduled posts too.
 export async function getBlogPosts() {
 	"use cache";
 	cacheLife("minutes");
@@ -109,11 +101,7 @@ export async function getBlogPost(slugOrId: string) {
 	"use cache";
 	cacheLife("minutes");
 	const crevio = createCrevioClient();
-	const post = await crevio.blogPosts.get({ idOrSlug: slugOrId });
-	if (post.status !== "published") {
-		throw new Error(`Blog post ${slugOrId} is not published`);
-	}
-	return post;
+	return crevio.blogPosts.get({ idOrSlug: slugOrId });
 }
 
 export async function getEventType(slugOrId: string) {

@@ -9,6 +9,14 @@ import { features, requireFeature } from "@/config/features";
 import { getAccount, getBlogPost } from "@/lib/data";
 import { getAppUrl } from "@/lib/site-url";
 
+type SeoFields = { title: string | null; description: string | null };
+
+// @crevio/sdk <= 0.8.2 has no `seo` on BlogPost and strips it; drop the cast once the SDK carries it.
+function seoOf(post: BlogPostType) {
+	const { seo } = post as BlogPostType & { seo?: SeoFields | string | null };
+	return seo && typeof seo === "object" ? seo : null;
+}
+
 export async function generateMetadata({
 	params,
 }: {
@@ -21,13 +29,13 @@ export async function generateMetadata({
 			getAccount(),
 			getBlogPost(slug),
 		]);
-		const title = `${post.title} — ${account.name}`;
-		const description = post.excerpt || "";
+		const seo = seoOf(post);
+		const description = seo?.description || post.excerpt || "";
 		return {
-			title,
+			title: seo?.title || `${post.title} — ${account.name}`,
 			description,
 			openGraph: {
-				title: post.title,
+				title: seo?.title || post.title,
 				description,
 				type: "article",
 				...(post.publishedAt && {

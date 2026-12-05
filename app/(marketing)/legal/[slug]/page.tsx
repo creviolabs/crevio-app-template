@@ -20,6 +20,7 @@ export async function generateMetadata({
 		return {
 			title: `${policy.title} — ${account.name}`,
 			description: `${policy.title} for ${account.name}`,
+			alternates: { canonical: `/legal/${policy.slug}` },
 		};
 	} catch {
 		return { title: "Legal" };

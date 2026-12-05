@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { type FeatureKey, features } from "@/config/features";
+import { isAvailable } from "@/lib/availability";
 import {
 	getAllActiveProducts,
 	getAllBlogPosts,
@@ -48,7 +49,8 @@ type DynamicSource = {
 const DYNAMIC_SOURCES: DynamicSource[] = [
 	{
 		basePath: "/products",
-		fetch: getAllActiveProducts,
+		fetch: () =>
+			getAllActiveProducts().then((products) => products.filter(isAvailable)),
 		priority: 0.8,
 		changeFrequency: "weekly",
 	},
@@ -81,7 +83,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 	const [staticRoutes, ...dynamicResults] = await Promise.all([
 		discoverStaticRoutes({ exclude: EXCLUDED_STATIC_ROUTES }),
-		...DYNAMIC_SOURCES.map((source) => source.fetch().catch(() => null)),
+		...DYNAMIC_SOURCES.map((source) =>
+			source.fetch().catch((e: unknown) => {
+				console.error(`Sitemap left out ${source.basePath}:`, e);
+				return null;
+			}),
+		),
 	]);
 
 	const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({

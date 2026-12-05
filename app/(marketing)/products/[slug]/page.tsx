@@ -8,6 +8,7 @@ import { BreadcrumbJsonLd, JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { availableVariants, isAvailable } from "@/lib/availability";
 import { getAccount, getActiveProducts, getProduct } from "@/lib/data";
 import { formatInterval, formatPrice } from "@/lib/format-price";
 import { isDisplayableMedia, isImageMedia } from "@/lib/media";
@@ -33,6 +34,7 @@ export async function generateMetadata({
 		return {
 			title: seo?.title || `${product.name} — ${account.name}`,
 			description: seo?.description || product.description || "",
+			alternates: { canonical: `/products/${product.slug}` },
 			openGraph: {
 				title: product.name,
 				description: seo?.description || product.description || "",
@@ -62,7 +64,7 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 function ProductJsonLd({ product }: { product: Product }) {
-	const lowestVariant = product.priceVariants
+	const lowestVariant = availableVariants(product)
 		.filter(
 			(v) =>
 				!v.waitlist && v.amountType !== "custom" && v.amountType !== "free",
@@ -115,16 +117,16 @@ export default async function ProductPage({
 			getActiveProducts(4),
 		]);
 		product = p;
-		relatedProducts = productList.data.filter((r) => r.id !== p.id).slice(0, 3);
+		relatedProducts = productList.data
+			.filter((r) => r.id !== p.id && isAvailable(r))
+			.slice(0, 3);
 	} catch {
 		notFound();
 	}
 
 	const galleryMedia = product.mediaGallery.filter(isDisplayableMedia);
 
-	const visibleVariants = product.priceVariants.filter(
-		(v: PriceVariant) => !v.hidden && !v.archived,
-	);
+	const variants = availableVariants(product);
 	const reviews = product.reviews ?? [];
 
 	const siteUrl = getAppUrl();
@@ -207,9 +209,18 @@ export default async function ProductPage({
 									</p>
 								) : null}
 
-								{visibleVariants.length > 0 && (
+								{variants.length === 0 ? (
+									<div className="rounded-lg border border-border/60 p-3">
+										<p className="text-sm font-medium text-foreground">
+											Not available right now
+										</p>
+										<p className="mt-0.5 text-xs text-muted-foreground">
+											This can't be bought at the moment. Check back soon.
+										</p>
+									</div>
+								) : (
 									<div className="space-y-2 pt-1">
-										{visibleVariants.map((variant: PriceVariant) => {
+										{variants.map((variant: PriceVariant) => {
 											const hasBenefits =
 												variant.benefits && variant.benefits.length > 0;
 											const variantCurrency = variant.currency ?? "usd";

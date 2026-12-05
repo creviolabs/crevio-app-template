@@ -9,6 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
 	const siteUrl = getAppUrl();
 	return {
 		metadataBase: new URL(siteUrl),
+		// "./" resolves against each request's path; "/" would make the home page every page's canonical.
+		alternates: { canonical: "./" },
 		// Render the site-wide opengraph-image as a full-width card on X.
 		// Per-route pages can override this (e.g. a text-only post → "summary").
 		twitter: { card: "summary_large_image" },
@@ -24,10 +26,6 @@ export default function RootLayout({
 }) {
 	return (
 		<html lang="en">
-			<head>
-				<meta charSet="utf-8" />
-				<meta name="viewport" content="width=device-width, initial-scale=1" />
-			</head>
 			<body>
 				<IframeNavigationHandler />
 				{children}

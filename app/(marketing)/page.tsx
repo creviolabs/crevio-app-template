@@ -6,6 +6,7 @@ import { CrevioBooking } from "@/components/booking/crevio-booking";
 import { CtaSection } from "@/components/forms/cta-section";
 import { ProductCard } from "@/components/product-card";
 import { features } from "@/config/features";
+import { isAvailable } from "@/lib/availability";
 import { getAccount, getActiveProducts } from "@/lib/data";
 
 const PAGE_SIZE = 9;
@@ -17,7 +18,13 @@ const PAGE_SIZE = 9;
  */
 const EVENT_TYPE_ID: string = "";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+	searchParams,
+}: {
+	searchParams: Promise<{ after?: string }>;
+}): Promise<Metadata> {
+	const { after } = await searchParams;
+	const canonical = after ? `/?after=${encodeURIComponent(after)}` : "/";
 	try {
 		const account = await getAccount();
 		const description =
@@ -26,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		return {
 			title: account.name,
 			description,
+			alternates: { canonical },
 			openGraph: {
 				title: account.name,
 				description,
@@ -38,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 			},
 		};
 	} catch {
-		return { title: "Store" };
+		return { title: "Store", alternates: { canonical } };
 	}
 }
 
@@ -59,13 +67,14 @@ export default async function Home({
 	});
 
 	const account = data?.[0];
-	const products = data?.[1]?.data ?? [];
+	const page = data?.[1]?.data ?? [];
+	const products = page.filter(isAvailable);
 	const hasMore = data?.[1]?.hasMore ?? false;
-	const lastProductId = products.at(-1)?.id;
+	const lastProductId = page.at(-1)?.id;
 
 	const emptyMessage = !data
 		? "Couldn't connect to your Crevio account. Try asking AI to help fix it, or reach out to support if you're still stuck."
-		: products.length === 0 && isFirstPage
+		: products.length === 0 && isFirstPage && !hasMore
 			? "No products available yet."
 			: null;
 

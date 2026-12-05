@@ -34,6 +34,7 @@ export async function generateMetadata({
 		return {
 			title: seo?.title || `${post.title} — ${account.name}`,
 			description,
+			alternates: { canonical: `/blog/${post.slug}` },
 			openGraph: {
 				title: seo?.title || post.title,
 				description,

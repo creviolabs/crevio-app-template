@@ -2,6 +2,7 @@ import type { Product } from "@crevio/sdk/models";
 import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { availableVariants } from "@/lib/availability";
 import { formatInterval, formatPrice } from "@/lib/format-price";
 import {
 	embedUrl,
@@ -13,7 +14,7 @@ import {
 export function ProductCard({ product }: { product: Product }) {
 	// First image, or fall back to a video so a video-only product isn't blank.
 	const cover = product.mediaGallery?.find(isDisplayableMedia);
-	const lowestVariant = product.priceVariants
+	const lowestVariant = availableVariants(product)
 		.filter((v) => v.amountType !== "custom")
 		.sort((a, b) => (a.amount ?? 0) - (b.amount ?? 0))[0];
 

@@ -6,7 +6,7 @@
       "name": "crevio-app-template",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
-        "@crevio/sdk": "0.8.2",
+        "@crevio/sdk": "0.8.3",
         "@crevio/vite-plugins": "^0.1.4",
         "@fontsource-variable/geist": "^5.3.0",
         "@tanstack/react-query": "^5.104.5",
@@ -162,7 +162,7 @@
 
     "@cloudflare/workers-utils": ["@cloudflare/workers-utils@0.61.0", "", { "dependencies": { "@cspotcode/source-map-support": "0.8.1", "chalk": "5.3.0", "dotenv": "16.3.1", "undici": "7.30.2" }, "peerDependencies": { "vitest": "^4.1.0 || ^5.0.0" }, "optionalPeers": ["vitest"] }, "sha512-xJaWBTrLAn/umnvegxIrGemY8wUnKQecmHlPKOcvOHMiLrpKklipTK1XbOk2Qzivpx5yZsiDIjAv9uU8TTIJ6Q=="],
 
-    "@crevio/sdk": ["@crevio/sdk@0.8.2", "", { "dependencies": { "jose": "^6.2.13", "zod": "^3.25.0 || ^4.0.0" } }, "sha512-cMf7f5atwor0hFQszE40UadFgVTcHtX/+sxwpnZxSamcWIHG0TAFwNmkuX7bLix5stxXuPD11AEYdWbatB0bxg=="],
+    "@crevio/sdk": ["@crevio/sdk@0.8.3", "", { "dependencies": { "jose": "^6.2.13", "zod": "^3.25.0 || ^4.0.0" } }, "sha512-H1lRdqZg8Fh/NG2v9Z9s1lIorww/peuZ0Q5kUX1Vz1vbELz2JFLt2ct8jP8ffIuylXjuG2F+wU8lTo9HoeAr7Q=="],
 
     "@crevio/vite-plugins": ["@crevio/vite-plugins@0.1.4", "", { "dependencies": { "@babel/generator": "^7.27.0", "@babel/parser": "^7.27.0", "@babel/traverse": "^7.27.0", "@babel/types": "^7.27.0" }, "peerDependencies": { "vite": "^6.0.0 || ^7.0.0 || ^8.0.0" } }, "sha512-sYwPsuuxEVh0RMYbc50THtqR1AWSrGalWLqkkfHVQ2h36BfdYmFZ/VKDKlFV2UbAtJ8mN8B6i95lymNrkKQ5sw=="],
 

@@ -1,22 +1,17 @@
-import { Webhook } from "standardwebhooks";
+import {
+	type CrevioWebhookEvent,
+	verifyWebhook,
+	WebhookVerificationError,
+} from "@crevio/sdk";
+import { SDKValidationError } from "@crevio/sdk/models/errors";
 
 export const dynamic = "force-dynamic";
-
-interface CrevioEvent {
-	id: string;
-	type: string;
-	test?: boolean;
-	livemode: boolean;
-	api_version: string;
-	created_at: string;
-	data: { object: Record<string, unknown> } & Record<string, unknown>;
-}
 
 // Add a case per event type the endpoint subscribes to. `event.data.object` is the
 // resource exactly as its GET endpoint returns it, and `event.id` is identical on
 // every retry and redelivery, so dedupe on it before doing anything that must
 // happen once (charging, fulfilling, emailing).
-async function handleEvent(event: CrevioEvent): Promise<void> {
+async function handleEvent(event: CrevioWebhookEvent): Promise<void> {
 	switch (event.type) {
 		default:
 			return;
@@ -32,21 +27,25 @@ export async function POST(request: Request) {
 		);
 	}
 
-	const rawBody = await request.text();
-
-	let event: CrevioEvent;
+	let event: CrevioWebhookEvent;
 	try {
-		event = new Webhook(secret).verify(
-			rawBody,
-			Object.fromEntries(request.headers),
-		) as CrevioEvent;
-	} catch {
-		return Response.json({ error: "invalid signature" }, { status: 401 });
+		event = await verifyWebhook(await request.text(), request.headers, {
+			secret,
+		});
+	} catch (error) {
+		if (error instanceof WebhookVerificationError) {
+			return Response.json({ error: "invalid signature" }, { status: 401 });
+		}
+		// A signed event whose body this SDK version cannot parse would fail every
+		// redelivery too, so acknowledge it rather than have Crevio retry it for days.
+		if (error instanceof SDKValidationError) {
+			console.error("Unreadable Crevio webhook event", error);
+			return new Response(null, { status: 204 });
+		}
+		throw error;
 	}
 
-	// A test delivery carries an empty `data.object`, so there is nothing to act
-	// on: the signature having checked out is the whole result.
-	if (!event.test) await handleEvent(event);
+	if (event.type !== "test") await handleEvent(event);
 
 	return new Response(null, { status: 204 });
 }

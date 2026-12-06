@@ -49,31 +49,12 @@ export async function getProduct(slugOrId: string, expand?: string) {
 
 const MAX_PAGE_SIZE = 100;
 
-async function listAll<T extends { id: string }>(
-	fetchPage: (
-		startingAfter?: string,
-	) => Promise<{ data: T[]; hasMore: boolean }>,
-): Promise<T[]> {
-	const items: T[] = [];
-	let startingAfter: string | undefined;
-	do {
-		const page = await fetchPage(startingAfter);
-		items.push(...page.data);
-		startingAfter = page.hasMore ? page.data.at(-1)?.id : undefined;
-	} while (startingAfter);
-	return items;
-}
-
 export async function getAllActiveProducts() {
 	"use cache";
 	cacheLife("hours");
 	const crevio = createCrevioClient();
-	return listAll((startingAfter) =>
-		crevio.products.list({
-			status: "active",
-			limit: MAX_PAGE_SIZE,
-			...(startingAfter && { startingAfter }),
-		}),
+	return Array.fromAsync(
+		crevio.products.list({ status: "active", limit: MAX_PAGE_SIZE }),
 	);
 }
 
@@ -88,12 +69,8 @@ export async function getAllBlogPosts() {
 	"use cache";
 	cacheLife("hours");
 	const crevio = createCrevioClient();
-	return listAll((startingAfter) =>
-		crevio.blogPosts.list({
-			status: "published",
-			limit: MAX_PAGE_SIZE,
-			...(startingAfter && { startingAfter }),
-		}),
+	return Array.fromAsync(
+		crevio.blogPosts.list({ status: "published", limit: MAX_PAGE_SIZE }),
 	);
 }
 

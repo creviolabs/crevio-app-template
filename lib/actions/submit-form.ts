@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createCrevioClient } from "@/lib/crevio-client";
 
 export type SubmitFormState = {
@@ -62,6 +63,7 @@ export async function submitForm(
 			email,
 			name,
 			answers,
+			ipAddress: (await headers()).get("cf-connecting-ip"),
 		});
 
 		return {
